@@ -1,0 +1,16 @@
+{
+  "name": "pi-catalog-provider",
+  "version": "0.1.0",
+  "description": "Pi extension that lists an OpenAI-compatible server's models from its /models endpoint, using OpenRouter's model-list fields for context, input and reasoning efforts.",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "keywords": ["pi-package"],
+  "engines": { "node": ">=22.19" },
+  "pi": {
+    "extensions": ["./src/index.ts"]
+  },
+  "scripts": {
+    "test": "node --test test/*.test.ts"
+  }
+}
