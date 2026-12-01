@@ -1,46 +1,49 @@
 # pi-catalog-provider
 
-A [pi](https://pi.dev) extension that fills a provider's model list from an OpenAI-compatible server's `GET /models`. Pi's `models.json` lists models by hand; this reads them from the server at startup and again whenever pi refreshes models, such as when `/model` opens. It works with any server whose model list follows [OpenRouter's fields](https://openrouter.ai/docs/api-reference/models/get-models), such as [llm-launcher](../llm-launcher)'s `--bridge`. It has fallbacks for vLLM- and llama.cpp-style lists. Requests go through pi's own Chat Completions client (`openai-completions`).
+A [pi](https://pi.dev) extension that fills a provider's model list from an OpenAI-compatible server's `GET /models` using [OpenRouter's extension fields](https://openrouter.ai/docs/api-reference/models/get-models), such as [llm-launcher](https://github.com/a-johnston/llm-launcher)'s `--bridge` mode. Additionally supports vLLM- and llama.cpp-style lists.
 
 ## Install
 
 ```sh
-pi install ~/code/pi-catalog-provider   # loads from this checkout, without copying
-cp catalog-providers.example.json ~/.pi/agent/catalog-providers.json
+pi install https://github.com/a-johnston/llm-launcher.git
 ```
 
-Then edit the copy and run `/reload`, or restart pi. Without the file the extension does nothing.
-
-## Configure
-
-`catalog-providers.json` lives in pi's agent directory (`~/.pi/agent`, or `$PI_CODING_AGENT_DIR`). Like pi's own files, it may contain comments. Each key under `providers` is a pi provider ID:
-
-```jsonc
+Then add configuration to `~/.pi/agent/catalog-providers.json`, or wherever `$PI_CODING_AGENT_DIR` is set to:
+```json
 {
   "providers": {
     "llm-launcher": {
       "baseUrl": "http://127.0.0.1:8090/v1",
-      "apiKey": "!echo ${CHAT_BRIDGE_API_KEY:-local}",
-      "maxTokens": 32768
+      "apiKey": "exampleKey",
+      "maxTokens": 32768,
+      "compat": {
+        "sendSessionAffinityHeaders": true,
+        "sessionAffinityFormat": "openrouter"
+      }
     }
   }
 }
 ```
 
-| Setting | Default | Meaning |
+Finally, run `/reload` or restart pi.
+
+## Configuration options
+
+| Setting | Default | Description |
 |---|---|---|
-| `baseUrl` | required | The API base, ending where `/models` and `/chat/completions` begin. |
+| `baseUrl` | required | The API base prefix for `/models` and `/chat/completions` endpoints. |
 | `name` | the ID | Display name in pi. |
-| `apiKey` | `"local"` | Same syntax as pi: a literal, `$NAME` or `${NAME}`, or a leading `!command`. Pi only lists a provider's models when it has a key, so a keyless server needs a placeholder. |
+| `apiKey` | `"local"` | API key. Can be a literal, `$NAME`, `${NAME}`, or a `!command`. Pi only lists a provider's models when it has a key, so a keyless server needs a placeholder. |
 | `headers` | none | Extra request headers, resolved like `apiKey`. |
-| `contextWindow`, `maxTokens` | 128000, 16384 | For models whose entry reports no limit. `maxTokens` never exceeds the context window. |
+| `contextWindow` | 128000 | For models whose entry reports no context window token limit. |
+| `maxTokens` | 16384 | For models whose entry reports no response token limit. Must be less than `contextWindow`. |
 | `timeoutMs` | 3000 | How long to wait for `/models`. |
-| `compat` | see below | pi compatibility settings (the Compatibility section of pi's `models-configuration.md`), applied over the derived ones for every model. |
+| `compat` | see below | See the "Compatibility" section of pi's `models-configuration.md`). |
 | `models` | none | Corrections by model ID: `name`, `reasoning`, `thinkingLevelMap`, `input`, `contextWindow`, `maxTokens`, `compat`. |
 
-## What it reads
+## What is used from /models
 
-| pi model field | From the `/models` entry |
+| pi model field | `/models` entry field(s) |
 |---|---|
 | `id`, `name` | `id`, and `name` when present |
 | `contextWindow` | `top_provider.context_length`, `context_length`, `max_model_len` (vLLM), `meta.n_ctx` (llama.cpp), `context_window`, or `contextWindow` from the config |
@@ -52,20 +55,8 @@ Then edit the copy and run `/reload`, or restart pi. Without the file the extens
 
 Entries whose `architecture.output_modalities` lacks `text`, such as image or embedding models, are skipped.
 
-OpenRouter's effort names are pi's thinking levels, except that pi's `off` is the effort `none`. Each pi level the model's `supported_efforts` lists is sent as itself, and the others are marked unsupported, so `/thinking` offers only real levels. `off` sends `none` when the list has it and reasoning isn't mandatory; sending `none` explicitly matters because a server may otherwise apply its own default effort. A `null` list accepts every effort.
-
-## Offline and failures
-
-With `--offline` (`PI_OFFLINE`) the extension makes no requests, as with pi's other model refreshes, so its providers have no models. If a server can't be reached at startup, its provider starts empty and pi shows a warning; opening `/model` tries again. Once a list has loaded, a failed refresh keeps the last list.
-
 ## Development
 
 ```sh
-npm test    # node --test; Node 22.19 or later runs the TypeScript directly
+npm test
 ```
-
-`src/catalog.ts` holds the conversion and has no pi imports, so the tests run under plain Node. `src/index.ts` registers the providers with pi. `test/fixtures/llm-launcher-models.json` is a model list captured from `llm-launcher --bridge`.
-
-## License
-
-Licensed under the [Apache License 2.0](LICENSE).
