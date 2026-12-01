@@ -33,12 +33,12 @@ Finally, run `/reload` or restart pi.
 |---|---|---|
 | `baseUrl` | required | The API base prefix for `/models` and `/chat/completions` endpoints. |
 | `name` | the ID | Display name in pi. |
-| `apiKey` | `"local"` | API key. Can be a literal, `$NAME`, `${NAME}`, or a `!command`. Pi only lists a provider's models when it has a key, so a keyless server needs a placeholder. |
+| `apiKey` | `"local"` | API key. Can be a literal, `$NAME`, `${NAME}`, or a `!command`. Pi requires a key to show models. |
 | `headers` | none | Extra request headers, resolved like `apiKey`. |
 | `contextWindow` | 128000 | For models whose entry reports no context window token limit. |
 | `maxTokens` | 16384 | For models whose entry reports no response token limit. Must be less than `contextWindow`. |
 | `timeoutMs` | 3000 | How long to wait for `/models`. |
-| `compat` | see below | See the "Compatibility" section of pi's `models-configuration.md`). |
+| `compat` | see below | See pi's [model compatibility docs](https://docs.pi.dev/latest/models-configuration#compatibility). |
 | `models` | none | Corrections by model ID: `name`, `reasoning`, `thinkingLevelMap`, `input`, `contextWindow`, `maxTokens`, `compat`. |
 
 ## What is used from /models
