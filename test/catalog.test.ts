@@ -5,7 +5,7 @@ import type { AddressInfo } from "node:net";
 import { test } from "node:test";
 import { describeError, discover, parseConfig, resolveValue, stripComments, thinkingLevels, toPiModels } from "../src/catalog.ts";
 
-// Captured from `llm-launcher --bridge`: OpenRouter-style name, context_length, input_modalities,
+// Shaped like `llm-launcher --bridge` output: OpenRouter-style name, context_length, input_modalities,
 // reasoning and supported_parameters.
 const launcher = JSON.parse(readFileSync(new URL("fixtures/llm-launcher-models.json", import.meta.url), "utf8"));
 
@@ -18,10 +18,10 @@ const QWEN_LEVELS = { off: "none", minimal: null, low: "low", medium: "medium", 
 test("launcher presets become pi models with their effort levels", () => {
   const models = toPiModels(launcher, server({ maxTokens: 32768 }));
   assert.equal(models.length, launcher.data.length);
-  const ai3 = models.find((m) => m.id === "ai3-128k");
-  assert.deepEqual(ai3, {
-    id: "ai3-128k",
-    name: "Swift AI3 128K text",
+  const text = models.find((m) => m.id === "text-128k");
+  assert.deepEqual(text, {
+    id: "text-128k",
+    name: "Example text model 128K",
     reasoning: true,
     thinkingLevelMap: QWEN_LEVELS,
     input: ["text"],
@@ -36,7 +36,7 @@ test("launcher presets become pi models with their effort levels", () => {
       thinkingFormat: "openai",
     },
   });
-  assert.deepEqual(models.find((m) => m.id === "ninfer-128k")?.input, ["text", "image"]);
+  assert.deepEqual(models.find((m) => m.id === "vision-128k")?.input, ["text", "image"]);
   assert.ok(models.every((m) => m.reasoning && JSON.stringify(m.thinkingLevelMap) === JSON.stringify(QWEN_LEVELS)));
 });
 
