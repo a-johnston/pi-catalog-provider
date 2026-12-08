@@ -5,7 +5,7 @@ A [pi](https://pi.dev) extension that fills a provider's model list from an Open
 ## Install
 
 ```sh
-pi install https://github.com/a-johnston/llm-launcher.git
+pi install https://github.com/a-johnston/pi-catalog-provider.git
 ```
 
 Then add configuration to `~/.pi/agent/catalog-providers.json`, or wherever `$PI_CODING_AGENT_DIR` is set to:
